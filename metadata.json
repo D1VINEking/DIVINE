@@ -1,0 +1,6 @@
+{
+  "name": "Kestrel Studio",
+  "description": "Independent digital product and web engineering studio crafting bespoke websites, brand systems, and web platforms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
