@@ -15,9 +15,13 @@ import { NailLook } from './data/promoData';
 
 function getInitialDarkPreference(): boolean {
   if (typeof window === 'undefined') return false;
-  const saved = window.localStorage.getItem('layo-theme');
-  if (saved === 'dark') return true;
-  if (saved === 'light') return false;
+  try {
+    const saved = window.localStorage.getItem('layo-theme');
+    if (saved === 'dark') return true;
+    if (saved === 'light') return false;
+  } catch {
+    // Ignore storage access errors in restricted contexts
+  }
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
@@ -34,10 +38,13 @@ export default function App() {
     const root = document.documentElement;
     if (isDark) {
       root.classList.add('dark');
-      window.localStorage.setItem('layo-theme', 'dark');
     } else {
       root.classList.remove('dark');
-      window.localStorage.setItem('layo-theme', 'light');
+    }
+    try {
+      window.localStorage.setItem('layo-theme', isDark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage access errors in restricted contexts
     }
   }, [isDark]);
 
@@ -45,7 +52,11 @@ export default function App() {
     const targetHash = hash || `#${sectionId}`;
     setActiveHash(targetHash);
     if (window.location.hash !== targetHash) {
-      window.history.replaceState(null, '', targetHash);
+      try {
+        window.history.replaceState(null, '', targetHash);
+      } catch {
+        window.location.hash = targetHash;
+      }
     }
     const element = document.getElementById(sectionId);
     if (element) {

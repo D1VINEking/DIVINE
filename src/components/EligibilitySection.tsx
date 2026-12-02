@@ -3,21 +3,21 @@ import { STUDIO_CONFIG } from '../data/promoData';
 const LOYALTY_STEPS = [
   {
     number: '01',
-    title: '3+ Visits in 2026',
+    title: '3+ Visits · 15% Off',
     detail:
-      'Reserved exclusively for returning clients who have visited Layo Nails more than twice during 2026.',
+      'Clients who have visited Layo Nails more than twice in 2026 unlock 15% off their next studio nail set from Dec 15 to Dec 27.',
   },
   {
     number: '02',
-    title: 'Verify Your Details',
+    title: '7+ Visits · Home Service',
     detail:
-      'Enter your name, WhatsApp number, and 2026 visit count in the claim form below—no logins or codes required.',
+      'Have 7+ visits in 2026? Alongside your 15% December discount, you unlock convenient home service nail appointments.',
   },
   {
     number: '03',
-    title: 'Redeem 15% Off on WhatsApp',
+    title: 'Redeem on WhatsApp',
     detail:
-      'Send your pre-filled loyalty note straight to our studio WhatsApp and apply 15% off your next set through December.',
+      'Verify your visit count below, select studio or home service, and send your pre-filled loyalty note directly on WhatsApp.',
   },
 ];
 

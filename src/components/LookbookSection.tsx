@@ -1,5 +1,6 @@
 import { Check, Eye } from 'lucide-react';
-import { NAIL_LOOKS, NailLook } from '../data/promoData';
+import { useState } from 'react';
+import { NAIL_LOOKS, NailLook, NailShape } from '../data/promoData';
 import { StudioImage } from './StudioImage';
 
 interface LookbookSectionProps {
@@ -8,33 +9,71 @@ interface LookbookSectionProps {
   onInspectLook: (look: NailLook) => void;
 }
 
+const SHAPE_FILTERS: { id: 'all' | NailShape; label: string }[] = [
+  { id: 'all', label: 'All sets' },
+  { id: 'stiletto', label: 'Stiletto' },
+  { id: 'almond', label: 'Almond' },
+  { id: 'square', label: 'Square' },
+];
+
 export function LookbookSection({
   selectedLookId,
   onSelectLookForClaim,
   onInspectLook,
 }: LookbookSectionProps) {
+  const [activeShape, setActiveShape] = useState<'all' | NailShape>('all');
+
+  const visibleLooks =
+    activeShape === 'all' ? NAIL_LOOKS : NAIL_LOOKS.filter((look) => look.shape === activeShape);
+
   return (
     <section
       id="lookbook"
       className="py-16 sm:py-20 border-b border-[#EADCE2] dark:border-[#361F2C]"
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#7A1C46] dark:text-[#F49AC0] mb-2">
               Studio Work
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#25131C] dark:text-[#FAF0F4] [text-wrap:balance]">
-              Recent sets from the chair
+              Stiletto, Almond &amp; Square sets
             </h2>
+            <p className="text-sm sm:text-base text-[#6B4B59] dark:text-[#CBA9B9] mt-2 max-w-xl">
+              Featuring our three signature nail shapes first, followed by more custom studio nail art. Tap any set to inspect or attach to your claim.
+            </p>
           </div>
-          <p className="text-sm sm:text-base text-[#6B4B59] dark:text-[#CBA9B9] max-w-md">
-            Tap any look to inspect the detail up close, or attach a favourite directly to your December loyalty claim.
-          </p>
+
+          <div
+            role="tablist"
+            aria-label="Filter nail sets by shape"
+            className="flex flex-wrap items-center gap-2 shrink-0"
+          >
+            {SHAPE_FILTERS.map((filter) => {
+              const isActive = activeShape === filter.id;
+              return (
+                <button
+                  key={filter.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveShape(filter.id)}
+                  className={`min-h-[44px] px-4 rounded-lg text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'bg-[#7A1C46] dark:bg-[#F49AC0] text-white dark:text-[#170E13]'
+                      : 'border border-[#EADCE2] dark:border-[#3D2331] bg-white dark:bg-[#22141C] text-[#4E2F3E] dark:text-[#E9CBD9] hover:border-[#7A1C46] dark:hover:border-[#F49AC0]'
+                  }`}
+                >
+                  {filter.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {NAIL_LOOKS.map((look) => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {visibleLooks.map((look) => {
             const isSelected = selectedLookId === look.id;
 
             return (

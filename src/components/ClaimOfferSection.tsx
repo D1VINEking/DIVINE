@@ -4,6 +4,8 @@ import {
   buildLoyaltyClaimMessage,
   NAIL_LOOKS,
   normalizeWhatsAppNumber,
+  SERVICE_TYPE_OPTIONS,
+  ServiceType,
   STUDIO_CONFIG,
   VISIT_OPTIONS,
 } from '../data/promoData';
@@ -30,6 +32,7 @@ export function ClaimOfferSection({
   const [name, setName] = useState('');
   const [phoneInput, setPhoneInput] = useState('');
   const [visits, setVisits] = useState('');
+  const [serviceType, setServiceType] = useState<ServiceType>('studio');
   const [confirmed, setConfirmed] = useState(false);
   const [status, setStatus] = useState<{ type: 'err' | 'ok'; text: string } | null>(null);
   const [claimResult, setClaimResult] = useState<ClaimResult | null>(null);
@@ -40,7 +43,7 @@ export function ClaimOfferSection({
     [selectedLookId]
   );
 
-  const avatarLook = selectedLook ?? NAIL_LOOKS[1];
+  const avatarLook = selectedLook ?? NAIL_LOOKS[0];
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -76,6 +79,15 @@ export function ClaimOfferSection({
       return;
     }
 
+    if (serviceType === 'home' && visits !== '7+') {
+      setClaimResult(null);
+      setStatus({
+        type: 'err',
+        text: 'Home service is reserved for clients with 7+ visits in 2026. Select 7 times or more, or choose Studio appointment.',
+      });
+      return;
+    }
+
     if (!confirmed) {
       setClaimResult(null);
       setStatus({ type: 'err', text: 'Please tick the box to confirm your visits.' });
@@ -86,6 +98,7 @@ export function ClaimOfferSection({
     const message = buildLoyaltyClaimMessage({
       name: trimmedName,
       visits,
+      serviceType,
       normalizedPhone: normalizedNum,
       preferredLookTitle: selectedLook?.title,
     });
@@ -148,13 +161,19 @@ export function ClaimOfferSection({
               </dd>
             </div>
             <div className="flex items-center justify-between gap-4">
-              <dt className="text-[#6B4B59] dark:text-[#CBA9B9]">Qualification</dt>
+              <dt className="text-[#6B4B59] dark:text-[#CBA9B9]">15% Off Eligibility</dt>
               <dd className="font-medium text-[#25131C] dark:text-[#FAF0F4]">
                 {STUDIO_CONFIG.eligibilityShort}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-4">
-              <dt className="text-[#6B4B59] dark:text-[#CBA9B9]">Window</dt>
+              <dt className="text-[#6B4B59] dark:text-[#CBA9B9]">Home Service</dt>
+              <dd className="font-medium text-[#25131C] dark:text-[#FAF0F4]">
+                {STUDIO_CONFIG.homeServiceEligibility}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <dt className="text-[#6B4B59] dark:text-[#CBA9B9]">Promo Dates</dt>
               <dd className="font-medium text-[#25131C] dark:text-[#FAF0F4]">
                 {STUDIO_CONFIG.validWindow}
               </dd>
@@ -183,7 +202,7 @@ export function ClaimOfferSection({
               <option value="">Decide at my appointment</option>
               {NAIL_LOOKS.map((look) => (
                 <option key={look.id} value={look.id}>
-                  {look.title} — {look.subtitle}
+                  {look.title} ({look.shape}) — {look.subtitle}
                 </option>
               ))}
             </select>
@@ -245,7 +264,15 @@ export function ClaimOfferSection({
               <select
                 id="visits"
                 value={visits}
-                onChange={(e) => setVisits(e.target.value)}
+                onChange={(e) => {
+                  const nextVisits = e.target.value;
+                  setVisits(nextVisits);
+                  if (nextVisits === '7+') {
+                    setServiceType('home');
+                  } else if (serviceType === 'home') {
+                    setServiceType('studio');
+                  }
+                }}
                 required
                 className="w-full min-h-[46px] px-4 rounded-lg border border-[#D9C2CC] dark:border-[#4A2B3B] bg-[#FBF8F7] dark:bg-[#170E13] text-base text-[#25131C] dark:text-[#FAF0F4] focus:outline-2 focus:outline-[#7A1C46] dark:focus:outline-[#F49AC0]"
               >
@@ -256,6 +283,44 @@ export function ClaimOfferSection({
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div>
+              <span className="block text-sm font-semibold text-[#25131C] dark:text-[#FAF0F4] mb-2">
+                Service preference
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {SERVICE_TYPE_OPTIONS.map((option) => {
+                  const isSelected = serviceType === option.value;
+                  return (
+                    <label
+                      key={option.value}
+                      className={`flex items-start gap-3 p-3.5 rounded-lg border cursor-pointer transition-colors ${
+                        isSelected
+                          ? 'border-[#7A1C46] dark:border-[#F49AC0] bg-[#F6EDF1] dark:bg-[#2E1B26]'
+                          : 'border-[#EADCE2] dark:border-[#3D2331] bg-[#FBF8F7] dark:bg-[#1A1016]'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="serviceType"
+                        value={option.value}
+                        checked={isSelected}
+                        onChange={() => setServiceType(option.value)}
+                        className="mt-1 w-4 h-4 accent-[#7A1C46] dark:accent-[#F49AC0] shrink-0 cursor-pointer"
+                      />
+                      <span>
+                        <span className="block text-sm font-semibold text-[#25131C] dark:text-[#FAF0F4]">
+                          {option.label}
+                        </span>
+                        <span className="block text-xs text-[#6B4B59] dark:text-[#CBA9B9] mt-0.5">
+                          {option.note}
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
 
             <label
@@ -270,7 +335,7 @@ export function ClaimOfferSection({
                 className="mt-0.5 w-5 h-5 accent-[#7A1C46] dark:accent-[#F49AC0] shrink-0 cursor-pointer"
               />
               <span className="text-sm text-[#25131C] dark:text-[#FAF0F4] leading-snug">
-                I confirm I have been a client more than twice in 2026.
+                I confirm my 2026 visit count is accurate (3+ visits for 15% off; 7+ visits for home service).
               </span>
             </label>
 

@@ -8,9 +8,11 @@ interface HeroSectionProps {
   onExploreLookbook: () => void;
 }
 
+const SIGNATURE_SHAPES = NAIL_LOOKS.slice(0, 3);
+
 export function HeroSection({ onClaimOffer, onExploreLookbook }: HeroSectionProps) {
   const [featuredIndex, setFeaturedIndex] = useState(0);
-  const featured = NAIL_LOOKS[featuredIndex];
+  const featured = SIGNATURE_SHAPES[featuredIndex];
 
   return (
     <section
@@ -29,11 +31,15 @@ export function HeroSection({ onClaimOffer, onExploreLookbook }: HeroSectionProp
             </h1>
 
             <p className="mt-5 text-base sm:text-lg leading-relaxed text-[#6B4B59] dark:text-[#D5B7C5] max-w-xl">
-              Pretty nails, prettier perks. Here’s a curated look at our signature sets, along with{' '}
+              Pretty nails, prettier perks. Explore our signature Stiletto, Almond, and Square sets—plus{' '}
               <span className="font-semibold text-[#25131C] dark:text-[#FAF0F4]">
                 {STUDIO_CONFIG.offer} your next appointment
               </span>{' '}
-              as a December thank-you for returning clients.
+              for 3+ visits in 2026, and{' '}
+              <span className="font-semibold text-[#25131C] dark:text-[#FAF0F4]">
+                home service unlocked at 7+ visits
+              </span>
+              .
             </p>
 
             <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-3.5">
@@ -51,7 +57,7 @@ export function HeroSection({ onClaimOffer, onExploreLookbook }: HeroSectionProp
                 onClick={onExploreLookbook}
                 className="min-h-[48px] px-6 rounded-lg border border-[#D9C2CC] dark:border-[#4A2B3B] bg-white dark:bg-[#22141C] hover:border-[#7A1C46] dark:hover:border-[#F49AC0] text-[#25131C] dark:text-[#FAF0F4] text-sm sm:text-base font-medium inline-flex items-center justify-center transition-colors cursor-pointer"
               >
-                Explore all 4 nail looks
+                Explore all {NAIL_LOOKS.length} nail looks
               </button>
             </div>
           </div>
@@ -59,7 +65,7 @@ export function HeroSection({ onClaimOffer, onExploreLookbook }: HeroSectionProp
           <dl className="mt-10 pt-8 border-t border-[#EADCE2] dark:border-[#361F2C] grid grid-cols-3 gap-4 sm:gap-8">
             <div>
               <dt className="text-xs uppercase tracking-[0.12em] text-[#6B4B59] dark:text-[#CBA9B9]">
-                Loyalty Reward
+                3+ Visits
               </dt>
               <dd className="mt-1 font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#7A1C46] dark:text-[#F49AC0]">
                 15% Off
@@ -67,18 +73,18 @@ export function HeroSection({ onClaimOffer, onExploreLookbook }: HeroSectionProp
             </div>
             <div className="border-l border-[#EADCE2] dark:border-[#361F2C] pl-4 sm:pl-8">
               <dt className="text-xs uppercase tracking-[0.12em] text-[#6B4B59] dark:text-[#CBA9B9]">
-                Eligibility
+                Home Service
               </dt>
               <dd className="mt-1 font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#25131C] dark:text-[#FAF0F4]">
-                3+ Visits
+                7+ Visits
               </dd>
             </div>
             <div className="border-l border-[#EADCE2] dark:border-[#361F2C] pl-4 sm:pl-8">
               <dt className="text-xs uppercase tracking-[0.12em] text-[#6B4B59] dark:text-[#CBA9B9]">
-                Valid Until
+                Promo Dates
               </dt>
               <dd className="mt-1 font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#25131C] dark:text-[#FAF0F4]">
-                Dec 31
+                Dec 15–27
               </dd>
             </div>
           </dl>
@@ -103,27 +109,43 @@ export function HeroSection({ onClaimOffer, onExploreLookbook }: HeroSectionProp
             </div>
 
             <span className="font-mono text-xs tabular-nums text-[#6B4B59] dark:text-[#CBA9B9] pt-1 shrink-0">
-              0{featuredIndex + 1} / 0{NAIL_LOOKS.length}
+              0{featuredIndex + 1} / 0{SIGNATURE_SHAPES.length}
             </span>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-[#EADCE2] dark:border-[#361F2C] grid grid-cols-4 gap-2.5">
-            {NAIL_LOOKS.map((look, index) => {
+          <div className="mt-4 pt-3 border-t border-[#EADCE2] dark:border-[#361F2C] grid grid-cols-3 gap-2.5">
+            {SIGNATURE_SHAPES.map((look, index) => {
               const isSelected = index === featuredIndex;
+              const shapeHeading =
+                look.shape === 'stiletto' ? 'Stiletto' : look.shape === 'almond' ? 'Almond' : 'Square';
+
               return (
                 <button
                   key={look.id}
                   type="button"
                   onClick={() => setFeaturedIndex(index)}
-                  aria-label={`Preview ${look.title}`}
+                  aria-label={`Preview ${shapeHeading}: ${look.title}`}
                   aria-pressed={isSelected}
-                  className={`group relative aspect-square overflow-hidden rounded-md border-2 transition-all cursor-pointer ${
-                    isSelected
-                      ? 'border-[#7A1C46] dark:border-[#F49AC0]'
-                      : 'border-transparent opacity-70 hover:opacity-100'
-                  }`}
+                  className="group text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#7A1C46]"
                 >
-                  <StudioImage src={look.src} alt={look.alt} title={look.title} />
+                  <div
+                    className={`relative aspect-[4/3] overflow-hidden rounded-md border-2 transition-all ${
+                      isSelected
+                        ? 'border-[#7A1C46] dark:border-[#F49AC0]'
+                        : 'border-transparent opacity-75 group-hover:opacity-100'
+                    }`}
+                  >
+                    <StudioImage src={look.src} alt={look.alt} title={look.title} />
+                  </div>
+                  <span
+                    className={`mt-1.5 block text-xs font-medium capitalize ${
+                      isSelected
+                        ? 'text-[#7A1C46] dark:text-[#F49AC0]'
+                        : 'text-[#6B4B59] dark:text-[#CBA9B9]'
+                    }`}
+                  >
+                    {shapeHeading}
+                  </span>
                 </button>
               );
             })}
